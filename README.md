@@ -40,7 +40,7 @@ While this is an excellent learning resource for the CDK, there are other resour
 - [CDK Workshop](https://cdkworkshop.com/)
 
 ### Unofficial/Community Resources
-- [AwesomeCDK](https://github.com/kolomied/awesome-cdk)
+- [AwesomeCDK](https://github.com/kalaiser/awesome-cdk)
 
 > If you have created a CDK learning resource and would like it to be listed here, please read the related [CONTRIBUTING](https://github.com/aws-samples/aws-cdk-examples/blob/master/CONTRIBUTING.md#Resources) section for more info.
 
