@@ -272,12 +272,6 @@ yarn cdk destroy
 - Consider Reserved Capacity for consistent workloads
 - Monitor usage with AWS Cost Explorer
 
-## Related Examples
-
-- [Lambda with RDS Proxy](../lambda-rds-proxy/)
-- [Aurora Serverless v1](../aurora-serverless-v1/)
-- [PostgreSQL with CDK](../postgresql-cdk/)
-
 ## Contributing
 
 1. Fork the repository
