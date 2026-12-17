@@ -110,7 +110,7 @@ namespace ApiGatewayAuthStack
       // Auth Lambda function
       var authLambdaFun = new Function(this, "AuthLambdaFunc", new FunctionProps
       {
-        Runtime = Runtime.DOTNET_CORE_3_1,
+        Runtime = Runtime.DOTNET_10,
         Handler = "AuthFunction::Lambda.AuthFunction.Function::FunctionHandler",
         Code = Code.FromAsset("./dist/AuthFunction"),
         Environment = authLambdaEnvVariables,
@@ -125,7 +125,7 @@ namespace ApiGatewayAuthStack
       // Lambda function
       var backendLambdaFun = new Function(this, "BackendLambdaFunc", new FunctionProps
       {
-        Runtime = Runtime.DOTNET_CORE_3_1,
+        Runtime = Runtime.DOTNET_10,
         Handler = "BackendFunction::Lambda.BackendFunction.Function::FunctionHandler",
         Code = Code.FromAsset("./dist/BackendFunction"),
       });

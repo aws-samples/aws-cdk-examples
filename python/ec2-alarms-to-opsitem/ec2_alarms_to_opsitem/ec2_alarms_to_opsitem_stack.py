@@ -69,7 +69,7 @@ class Ec2AlarmsToOpsitemStack(Stack):
         # create lambda function
         my_alarm = lambda_.Function(
             self, 'AlarmHandler',
-            runtime= lambda_.Runtime.PYTHON_3_9,
+            runtime= lambda_.Runtime.PYTHON_3_13,
             #code= lambda.Code.asset('lambda',),
             code = lambda_.Code.from_asset('lambda', exclude=['opsitem.py']),
             handler= 'alarm.handler',
@@ -98,7 +98,7 @@ class Ec2AlarmsToOpsitemStack(Stack):
 
         my_opsitem = lambda_.Function(
             self, 'OpsItemHandler',
-            runtime= lambda_.Runtime.PYTHON_3_7,
+            runtime= lambda_.Runtime.PYTHON_3_13,
             code= lambda_.Code.from_asset('lambda',exclude=['alarm.py']),
             handler= 'opsitem.handler',
             timeout=Duration.seconds(60),

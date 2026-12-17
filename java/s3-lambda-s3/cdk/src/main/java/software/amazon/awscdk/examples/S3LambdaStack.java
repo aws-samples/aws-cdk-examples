@@ -63,7 +63,7 @@ class S3LambdaStack extends Stack {
         .code(Code.fromAsset("./asset/lambda-1.0.0-jar-with-dependencies.jar"))
         .handler("software.amazon.awscdk.examples.S3EventHandler")
         .role(lambdaRole)
-        .runtime(Runtime.JAVA_8).memorySize(1024)
+        .runtime(Runtime.JAVA_21).memorySize(1024)
         .timeout(Duration.minutes(5)).build();
 
 
