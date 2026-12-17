@@ -25,7 +25,7 @@ The CDK stack sets up roles and permissions to enable all of the services to com
 
 ### Configuration of the code
 
-To configure the solution for your account, visit [ddb_to_aoss_zero_etl_stack](./ddb_zero_etl/ddb_to_aoss_zero_etl_stacj.py). At the top of this file, you can modify the names of various resources that will be created. Below are default values:
+To configure the solution for your account, visit [ddb_to_aoss_zero_etl_stack](./ddb_zero_etl/ddb_to_aoss_zero_etl_stack.py). At the top of this file, you can modify the names of various resources that will be created. Below are default values:
 
 ```
 STACK_NAMING_PREFIX = f'ddb-to-aoss-{random_id}'

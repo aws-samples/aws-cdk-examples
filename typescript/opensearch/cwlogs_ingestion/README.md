@@ -25,7 +25,7 @@ The CDK stack sets up roles and permissions to enable all of the services to com
 
 ### Configuration of the code
 
-To configure the solution for your account, visit [cwlogs_ingestion_stack](./cwlogs_ingestion/bin/cwlogs_ingestion_stack.ts). There are 2 stacks that are created here:
+To configure the solution for your account, visit [cwlogs_ingestion_stack](./bin/cwlogs_ingestion_stack.ts). There are 2 stacks that are created here:
 - `OpenSearchSetupStack`
 - `CWLogsSubscriptionStack`
 
@@ -43,7 +43,7 @@ ENCRYPTION_POLICY_NAME = '${this.STACK_NAMING_PREFIX}-enc-pol'
 DATA_ACCESS_POLICY_NAME = '${this.STACK_NAMING_PREFIX}-data-pol'
 ```
 
-For, `CWLogsSubscriptionStack` stack, visit [cwlogs_subscription_stack](./cwlogs_ingestion/lib/cwlogs_subscription_stack.ts). This stack deploys the following resources:
+For, `CWLogsSubscriptionStack` stack, visit [cwlogs_subscription_stack](./lib/cwlogs_subscription_stack.ts). This stack deploys the following resources:
 
 - `CWLogsSubscriptionLogEmitter` lambda to publish logs to CloudWatch which is invoked every 5 minutes triggered using an EventBridge timer. 
 - Lambda Subscription Filter for CloudWatch logs published by the `CWLogsSubscriptionLogEmitter` lambda resource
