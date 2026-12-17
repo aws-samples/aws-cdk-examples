@@ -111,7 +111,7 @@ Every example needs a comprehensive README at the root of its directory. This RE
 
 If you have an example project that is out of scope or too large for this repo based on the criteria listed above, but you still think it would be a good learning resource for CDK users, you may contribute it to this repo as an external link.
 
-Simply create a Pull Request to the README of this repo, adding the link to your repo in the ["Additional Examples" section](https://github.com/aws-samples/aws-cdk-examples#AddEx). The pull request can be used to discuss the function and content of the linked repo with the CDK team and other contributors. If the repo is not a learning resource, but rather a tool or library based-on, or for use with the CDK consider requesting it be added to the [Awesome CDK repo](https://github.com/kolomied/awesome-cdk).
+Simply create a Pull Request to the README of this repo, adding the link to your repo in the ["Additional Examples" section](https://github.com/aws-samples/aws-cdk-examples#AddEx). The pull request can be used to discuss the function and content of the linked repo with the CDK team and other contributors. If the repo is not a learning resource, but rather a tool or library based-on, or for use with the CDK consider requesting it be added to the [Awesome CDK repo](https://github.com/kalaiser/awesome-cdk).
 
 ## Style and Formatting <a name="Style"></a>
 
