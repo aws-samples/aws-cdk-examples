@@ -67,22 +67,15 @@ EmrPatternStack(
     env=cdk.Environment(
         account="<YOUR-AWS-ACCOUNT-ID>", 
         region="<DESIRED-AWS-REGION-FOR-DEPLOYMENT>"
-    ),
-    ssh_origin_ip=app.node.try_get_context("ssh_cidr")  # passed on the command line, see below
+    )
 )
 ```
 
-## Pass your IP address as the "ssh_cidr" context value (Required)
+## How you connect
 
-This example needs SSH: you copy a key pair to the EC2 instance, then SSH from it into the EMR main node. So the EC2 security group allows port 22 from one CIDR that you give. There is no default. `cdk synth` and `cdk deploy` fail with a clear error if `ssh_cidr` is missing.
+No port 22 is open to the internet. You reach the EC2 instance with AWS Systems Manager Session Manager. The instance role has the `AmazonSSMManagedInstanceCore` managed policy, and the instance is in a public subnet, so it reaches Systems Manager through the internet gateway. You need the [Session Manager plugin](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-install-plugin.html) for the AWS CLI.
 
-You can search "my ip" to find your IP address. If you use a VPN, use the VPN's IP address.
-
-```
-cdk deploy -c ssh_cidr=12.34.56.78/32 --profile <AWS_PROFILE_NAME>
-```
-
-Use the same `-c ssh_cidr=...` with `cdk synth`. Port 22 is never opened to the internet.
+The only SSH rule in the stack is from the EC2 instance's security group to the EMR main node, so you SSH from the EC2 instance into EMR.
 
 ## Bootstrap CDK, If Not Yet Done Previously in Your AWS Account/ Region
 
@@ -99,7 +92,7 @@ This is a one-time bootstrapping, and should take a few minutes. Wait for the Cl
 Run the command below. Be sure to enter your configured AWS CLI profile name.
 
 ```
-cdk deploy -c ssh_cidr=<YOUR_IP>/32 --profile <AWS_PROFILE_NAME>
+cdk deploy --profile <AWS_PROFILE_NAME>
 ```
 
 It takes around 20 minutes to spin up the resources, with the last resource to finish creation being the EMR cluster itself. Feel free to get a coffee when you wait! You can monitor stack status in the CloudFormation console or via the command line.
@@ -108,13 +101,13 @@ Once the entire stack is successfully deployed, move to the next section!
 
 Note: The EMR instance terminates after 1 hour of inactivity, so be sure to complete the steps below within that timeframe.
 
-## SSH to into the EC2 Instance
+## Connect to the EC2 Instance with Session Manager
+
+You need the EC2 instance ID (starts with `i-`). The instance is named "EmrPatternStack/ec2_instance" in the EC2 console. Do **NOT** use the ID of one of the EC2 instances that are core/ main nodes for the EMR cluster.
+
+>![Screenshot](./docs/ec2_ipv4_console.png)
 
 #### 1: Change Key Pair file permissions locally (Skip if Using Windows)
-
-Be sure to insert the path to the "emr_test" key pair in the command below! 
-
-For example, "chmod 400 /Users/user/Documents/keypairs/emr_test.pem"
 
 ```
 chmod 400 <LOCAL_PATH_TO_PEM_FILE>/emr_test.pem
@@ -122,34 +115,23 @@ chmod 400 <LOCAL_PATH_TO_PEM_FILE>/emr_test.pem
 
 #### 2: Copy Key Pair to EC2 Instance
 
-We do this so that we can use the key pair when SSHing into the EMR cluster's master node from the EC2 instance.
+We do this so that we can use the key pair when SSHing into the EMR cluster's main node from the EC2 instance.
 
-Insert your local path to the key pair in the command below.
-
-Also, insert your EC2 instance's public IPv4 DNS value in the command below! The EC2 instance will be named "EmrPatternStack/ec2_instance". 
-
-Do **NOT** use the IPv4 for one of the EC2 instances that are core/ main nodes for the EMR cluster.
-
-You can find the IPv4 DNS value in the EC2 AWS console. For reference on where to find this value, see the image below:
-
-<br/>
-
->![Screenshot](./docs/ec2_ipv4_console.png)
-
-<br/>
-<br/>
+The copy goes through Session Manager (an SSH session tunneled over SSM, so no port 22 is needed from the internet). Replace the path and the instance ID.
 
 ```
-scp -i <LOCAL_PATH_TO_PEM_FILE>/emr_test.pem <LOCAL_PATH_TO_PEM_FILE>/emr_test.pem ec2-user@<REPLACE_WITH_EC2_PUBLIC_IPV4_DNS>:/home/ec2-user/emr_test.pem
+scp -i <LOCAL_PATH_TO_PEM_FILE>/emr_test.pem \
+  -o ProxyCommand="aws ssm start-session --target %h --document-name AWS-StartSSHSession --parameters portNumber=%p" \
+  <LOCAL_PATH_TO_PEM_FILE>/emr_test.pem ec2-user@<EC2_INSTANCE_ID>:/home/ec2-user/emr_test.pem
 ```
 
-<br/>
-
-#### 3. SSH into EC2 Instance in Public Subnet
+#### 3. Open a shell on the EC2 Instance
 
 ```
-ssh -i <LOCAL_PATH_TO_PEM_FILE>/emr_test.pem ec2-user@<REPLACE_WITH_EC2_PUBLIC_IPV4_DNS>
+aws ssm start-session --target <EC2_INSTANCE_ID>
 ```
+
+Then run `sudo su - ec2-user` if you want the `ec2-user` home directory (the key is in `/home/ec2-user`).
 
 *Congrats! You should now be "inside" the EC2 instance, and ready to SSH into your EMR cluster that sits in the private subnet!!!*
 
@@ -173,7 +155,7 @@ For an example on where to find this in the EMR cluster, see the image below:
 
 
 ```
-ssh -i ~/emr_test.pem hadoop@<REPLACE_WITH_EMR_MASTER_PUBLIC_DNS>
+ssh -i /home/ec2-user/emr_test.pem hadoop@<REPLACE_WITH_EMR_MASTER_PUBLIC_DNS>
 ```
 
 *Congrats! You now should be SSHed inside your main EMR node! You are now ready to test the cluster with a PySpark script!*
