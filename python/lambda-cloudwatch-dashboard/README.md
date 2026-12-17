@@ -18,7 +18,7 @@ After deploying the CDK Stacks the StepFunctions state machine will run 20+ minu
 
 In CloudWatch you see the provisioned dashboard, like the one shown below:
 
-![Sample Dashboard](img/sample_cloudwatch_dashboard.png)
+![Sample Dashboard](img/sample_cloudwatch_dashboard.jpg)
 
 ## Setup
 
