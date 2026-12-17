@@ -30,7 +30,7 @@ class LambdaWithKinesisTrigger(Stack):
             self, 'Singleton',
             handler='index.main',
             code=lambda_.InlineCode(handler_code),
-            runtime=lambda_.Runtime.PYTHON_3_7,
+            runtime=lambda_.Runtime.PYTHON_3_13,
             timeout=Duration.seconds(300)
         )
 

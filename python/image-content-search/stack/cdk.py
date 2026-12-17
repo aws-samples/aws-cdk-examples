@@ -79,7 +79,7 @@ class ImageContentSearchStack(Stack):
         ### landing page function
         get_landing_page_function = Function(self, "ICS_GET_LANDING_PAGE",
             function_name="ICS_GET_LANDING_PAGE",
-            runtime=Runtime.PYTHON_3_7,
+            runtime=Runtime.PYTHON_3_13,
             handler="main.handler",
             code=Code.from_asset("./src/landingPage"))
 
@@ -129,7 +129,7 @@ class ImageContentSearchStack(Stack):
                 "ICS_IMAGES_BUCKET": images_S3_bucket.bucket_name,
                 "DEFAULT_SIGNEDURL_EXPIRY_SECONDS": configs["Functions"]["DefaultSignedUrlExpirySeconds"]
             },
-            runtime=Runtime.PYTHON_3_7,
+            runtime=Runtime.PYTHON_3_13,
             handler="main.handler",
             code=Code.from_asset("./src/getSignedUrl"))
 
@@ -167,7 +167,7 @@ class ImageContentSearchStack(Stack):
         image_massage_function = Function(self, "ICS_IMAGE_MASSAGE",
             function_name="ICS_IMAGE_MASSAGE",
             timeout=Duration.seconds(6),
-            runtime=Runtime.PYTHON_3_7,
+            runtime=Runtime.PYTHON_3_13,
             environment={"ICS_IMAGE_MASSAGE": image_queue.queue_name},
             handler="main.handler",
             code=Code.from_asset("./src/imageMassage"))
@@ -188,7 +188,7 @@ class ImageContentSearchStack(Stack):
         ### image analyzer function
         image_analyzer_function = Function(self, "ICS_IMAGE_ANALYSIS",
             function_name="ICS_IMAGE_ANALYSIS",
-            runtime=Runtime.PYTHON_3_7,
+            runtime=Runtime.PYTHON_3_13,
             timeout=Duration.seconds(10),
             environment={
                 "ICS_IMAGES_BUCKET": images_S3_bucket.bucket_name,
@@ -268,7 +268,7 @@ class ImageContentSearchStack(Stack):
 
         image_data_function = Function(self, "ICS_IMAGE_DATA",
             function_name="ICS_IMAGE_DATA",
-            runtime=Runtime.PYTHON_3_7,
+            runtime=Runtime.PYTHON_3_13,
             timeout=Duration.seconds(5),
             role=image_data_function_role,
             environment={

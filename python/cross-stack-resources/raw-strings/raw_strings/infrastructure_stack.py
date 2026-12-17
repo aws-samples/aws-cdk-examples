@@ -15,7 +15,7 @@ class InfrastructureStack(Stack):
             "myMainFunction",
             code=lambda_.InlineCode("def main(event, context)\n  print('hello, world')"),
             handler='index.main',
-            runtime=lambda_.Runtime.PYTHON_3_7
+            runtime=lambda_.Runtime.PYTHON_3_13
         )
 
         # We assign the function's arn to a local variable for the Object.

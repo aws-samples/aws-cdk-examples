@@ -13,7 +13,7 @@ class S3TriggerStack(Stack):
 
         # create lambda function
         function = _lambda.Function(self, "lambda_function",
-                                    runtime=_lambda.Runtime.PYTHON_3_7,
+                                    runtime=_lambda.Runtime.PYTHON_3_13,
                                     handler="lambda-handler.main",
                                     code=_lambda.Code.from_asset("./lambda"))
         # create s3 bucket

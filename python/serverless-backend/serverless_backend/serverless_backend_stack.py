@@ -33,7 +33,7 @@ class ServerlessBackendStack(Stack):
             name='userid', type=_dynamodb.AttributeType.STRING)) #change primary key here
         my_bucket = _s3.Bucket(self, id='s3bucket',
                                bucket_name=bucket_name.value_as_string)
-        my_lambda = _lambda.Function(self, id='lambdafunction', function_name="formlambda", runtime=_lambda.Runtime.PYTHON_3_7,
+        my_lambda = _lambda.Function(self, id='lambdafunction', function_name="formlambda", runtime=_lambda.Runtime.PYTHON_3_13,
                                      handler='index.handler',
                                      code=_lambda.Code.from_asset(
                                          os.path.join("./", "lambda-handler")),
