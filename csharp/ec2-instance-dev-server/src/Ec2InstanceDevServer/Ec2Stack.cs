@@ -50,7 +50,6 @@ internal class Ec2Stack : NestedStack
 
     private SecurityGroup GetSecurityGroup(IVpc vpc)
     {
-        // Update security group with specific client IP address
         var instanceSg = new SecurityGroup(this, "DevServerSg", new SecurityGroupProps
         {
             Vpc = vpc,
@@ -58,7 +57,9 @@ internal class Ec2Stack : NestedStack
             Description = "Dev Server SG"
         });
 
-        instanceSg.Connections.AllowFrom(Peer.AnyIpv4(), Port.Tcp(22), "SSH");
+        // SSH arrives through the EC2 Instance Connect Endpoint inside the VPC,
+        // so allow only the VPC CIDR instead of the whole internet.
+        instanceSg.Connections.AllowFrom(Peer.Ipv4(vpc.VpcCidrBlock), Port.Tcp(22), "SSH from within the VPC");
         return instanceSg;
     }
 

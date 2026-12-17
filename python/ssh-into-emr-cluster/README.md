@@ -68,19 +68,17 @@ EmrPatternStack(
         account="<YOUR-AWS-ACCOUNT-ID>", 
         region="<DESIRED-AWS-REGION-FOR-DEPLOYMENT>"
     ),
-    ssh_origin_ip= None # Leave as is or pass in your IP as a string: "12.34.56.78"
+    ssh_origin_ip= "203.0.113.10" # Required: replace with your IP as a string: "12.34.56.78"
 )
 ```
 
-## Add your IP address as "ssh_origin_ip" to app.py (Optional)
+## Add your IP address as "ssh_origin_ip" to app.py (Required)
 
-In "app.py" there is an optional parameter to pass in your IP address to they key "ssh_origin_ip". Otherwise, leave it as None.
+In "app.py" there is a required parameter "ssh_origin_ip". Replace the placeholder with your IP address. Synth fails if it is empty.
 
-If you pass this value in, the created EC2 instance will only allow SSH connections from that IP. You can simply google "my ip" and it will return your IP address.
+The created EC2 instance will only allow SSH connections from that IP. You can simply google "my ip" and it will return your IP address.
 
-If not passed in, the EC2 instance will accept SSH from any IP (of course, only when the correct key pair is passed in).
-
-If you are using VPN, either turn it off before passing in your IP address OR leave the value as None, as VPNs can tamper with ability to SSH into instances that only allow one specific IP. 
+If you are using VPN, either turn it off before passing in your IP address as VPNs can tamper with ability to SSH into instances that only allow one specific IP. 
 
 For example, if your IP address was "12.34.56.78", you'd enter:
 

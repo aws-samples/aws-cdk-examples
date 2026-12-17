@@ -217,21 +217,12 @@
     "SecurityGroupDD263621": {
       "Type": "AWS::EC2::SecurityGroup",
       "Properties": {
-        "GroupDescription": "Allow SSH (TCP port 22) in",
+        "GroupDescription": "No inbound rules; connect with Session Manager",
         "SecurityGroupEgress": [
           {
             "CidrIp": "0.0.0.0/0",
             "Description": "Allow all outbound traffic by default",
             "IpProtocol": "-1"
-          }
-        ],
-        "SecurityGroupIngress": [
-          {
-            "CidrIp": "0.0.0.0/0",
-            "Description": "Allow SSH Access",
-            "FromPort": 22,
-            "IpProtocol": "tcp",
-            "ToPort": 22
           }
         ],
         "VpcId": {
@@ -377,20 +368,14 @@
         ]
       }
     },
-    "DownloadKeyCommand": {
-      "Value": "aws secretsmanager get-secret-value --secret-id ec2-ssh-key/cdk-keypair/private --query SecretString --output text > cdk-key.pem && chmod 400 cdk-key.pem"
-    },
-    "sshcommand": {
+    "ssmcommand": {
       "Value": {
         "Fn::Join": [
           "",
           [
-            "ssh -i cdk-key.pem -o IdentitiesOnly=yes ec2-user@",
+            "aws ssm start-session --target ",
             {
-              "Fn::GetAtt": [
-                "InstanceC1063A87",
-                "PublicIp"
-              ]
+              "Ref": "InstanceC1063A87"
             }
           ]
         ]

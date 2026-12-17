@@ -8,7 +8,7 @@ app = cdk.App()
 EmrPatternStack(
     app,
     "EmrPatternStack",
-    ssh_origin_ip=None  # Leave as is or pass in your IP as a string: "12.34.56.78"
+    ssh_origin_ip="203.0.113.10"  # Required: replace with your IP as a string, for example "12.34.56.78"
 )
 
 app.synth()

@@ -6,7 +6,7 @@ This project also demonstrates:
 * Using customized user data of EC2 
 * Customize multiple EBS volume
 * Specify AMI id
-* Security groups allow SSH access from internet
+* Security groups allow SSH access only from the CIDR set in `ssh_cidr` (edit it before deploying)
 
 ## Useful commands
 

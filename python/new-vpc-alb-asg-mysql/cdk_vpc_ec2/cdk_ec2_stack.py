@@ -27,8 +27,7 @@ class CdkEc2Stack(Stack):
         # Setup key_name for EC2 instance login if you don't use Session Manager
         # bastion.instance.instance.add_property_override("KeyName", key_name)
 
-        bastion.connections.allow_from_any_ipv4(
-            ec2.Port.tcp(22), "Internet access SSH")
+        # No inbound rule is needed: connect to the bastion with Session Manager.
 
         # Create ALB
         alb = elb.ApplicationLoadBalancer(self, "myALB",

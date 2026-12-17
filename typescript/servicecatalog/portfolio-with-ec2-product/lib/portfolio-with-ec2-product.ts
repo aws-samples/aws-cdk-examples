@@ -40,11 +40,9 @@ class Ec2CdkProductStack extends sc.ProductStack {
       allowAllOutbound: true,
       role: role,
     });
-    ec2Instance.connections.allowFromAnyIpv4(ec2.Port.tcp(22), 'Allow SSH (TCP port 22) in');
 
     new CfnOutput(this, 'IP Address', { value: ec2Instance.instancePublicIp });
-    new CfnOutput(this, 'Download Key Command', { value: 'aws secretsmanager get-secret-value --secret-id ec2-ssh-key/cdk-keypair/private --query SecretString --output text > cdk-key.pem && chmod 400 cdk-key.pem' });
-    new CfnOutput(this, 'ssh command', { value: 'ssh -i cdk-key.pem -o IdentitiesOnly=yes ec2-user@' + ec2Instance.instancePublicIp });
+    new CfnOutput(this, 'ssm command', { value: 'aws ssm start-session --target ' + ec2Instance.instanceId });
   }
 }
 

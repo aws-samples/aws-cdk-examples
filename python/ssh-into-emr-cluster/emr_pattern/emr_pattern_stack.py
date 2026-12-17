@@ -52,13 +52,10 @@ class EmrPatternStack(Stack):
             allow_all_outbound=True
         )
 
-        # Scope down EC2 SG to allow SSH only from your IP if provided in app.py
-        if ssh_origin_ip:
-            ec2_security_group.add_ingress_rule(ec2.Peer.ipv4(f"{ssh_origin_ip}/32"), ec2.Port.tcp(22), 'allow SSH from only one IP')
-
-        # If IP not specified in app.py variables,  allow SSH from any IP (still relatively secure)
-        else:
-            ec2_security_group.add_ingress_rule(ec2.Peer.any_ipv4(), ec2.Port.tcp(22), 'allow SSH from anywhere')
+        # Allow SSH only from the IP given in app.py. Never open port 22 to the internet.
+        if not ssh_origin_ip:
+            raise ValueError("ssh_origin_ip is required: set it in app.py to your IP, for example '12.34.56.78'")
+        ec2_security_group.add_ingress_rule(ec2.Peer.ipv4(f"{ssh_origin_ip}/32"), ec2.Port.tcp(22), 'allow SSH from only one IP')
 
 
         emr_main_node_security_group = ec2.SecurityGroup(self, "emr_main_node_sg",

@@ -5,6 +5,7 @@ from constructs import Construct
 vpc_id = "MY-VPC-ID"  # Import an Exist VPC
 ec2_type = "t2.micro"
 key_name = "id_rsa"
+ssh_cidr = "203.0.113.10/32"  # Replace with the CIDR allowed to SSH, for example your IP as x.x.x.x/32
 linux_ami = ec2.GenericLinuxImage({
     "cn-northwest-1": "AMI-ID-IN-cn-northwest-1-REGION",  # Refer to an Exist AMI
     "eu-west-1": "AMI-ID-IN-eu-west-1-REGION"
@@ -46,8 +47,9 @@ class CdkVpcEc2Stack(Stack):
             "Ebs": {"VolumeSize": "30"}
         }
         ])  # by default VolumeType is gp2, VolumeSize 8GB
-        host.connections.allow_from_any_ipv4(
-            ec2.Port.tcp(22), "Allow ssh from internet")
+        host.connections.allow_from(
+            ec2.Peer.ipv4(ssh_cidr),
+            ec2.Port.tcp(22), "Allow ssh from ssh_cidr")
         host.connections.allow_from_any_ipv4(
             ec2.Port.tcp(80), "Allow http from internet")
 
