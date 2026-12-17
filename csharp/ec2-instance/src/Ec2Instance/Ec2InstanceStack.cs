@@ -11,9 +11,6 @@ namespace Ec2Instance
         internal Ec2InstanceStack(Construct scope, string id, IStackProps props = null) : base(scope, id, props)
     {
 
-      //ToDO: Create KeyPair
-
-
       //Subnet config for VPC      
       SubnetConfiguration[] subnetConfigurations = GetSubnetConfigurations();
 
@@ -23,9 +20,6 @@ namespace Ec2Instance
 
       // Create Security Group
       SecurityGroup securityGroup = CreateSecurityGroup(vpc);
-
-      // Add Ingress Rule 
-      securityGroup.AddIngressRule(Peer.AnyIpv4(), Port.Tcp(22), "Allow SSH Access");
 
       // Create IAM Role
       Role role = CreateIamRole();
@@ -47,12 +41,9 @@ namespace Ec2Instance
 
       new CfnOutput(this,"IP Address",new CfnOutputProps{Value = ec2Instance.InstancePublicIp});
 
-      // new CfnOutput(this, "Download Key Command",
-      //       new CfnOutputProps { Value ="aws secretsmanager get-secret-value --secret-id ec2-ssh-key/cdk-keypair/private --query SecretString --output text > cdk-key.pem && chmod 400 cdk-key.pem" });
-
-      new CfnOutput(this, "ssh Command",
-            new CfnOutputProps { Value = "ssh -i cdk-key.pem -o IdentitiesOnly=yes ec2-user@" + ec2Instance.InstancePublicIp});
-
+      // Connect with Session Manager. The security group has no inbound rules.
+      new CfnOutput(this, "ssm Command",
+            new CfnOutputProps { Value = "aws ssm start-session --target " + ec2Instance.InstanceId});
 
     }
     private  SubnetConfiguration[] GetSubnetConfigurations()
@@ -84,13 +75,11 @@ namespace Ec2Instance
    private SecurityGroup CreateSecurityGroup(Vpc vpc)
     {
 
-      // Allow SSH access (TCP port 22)
-
       return new SecurityGroup(this, "SecurityGroup",
           new SecurityGroupProps
           {
             Vpc = vpc,
-            Description = "Allow SSH access on TCP Port 22 ",
+            Description = "No inbound rules; connect with Session Manager",
             AllowAllOutbound = true
 
           });

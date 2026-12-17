@@ -117,11 +117,7 @@ class MSKClient(NestedStack):
         # Ec2 security group in the MSK VPC
         client_security_group = ec2.SecurityGroup(self, 'InstanceSecurityGroup', vpc=vpc)
         
-        # Enable connection from anywhere on port 22
-        client_security_group.add_ingress_rule(
-            ec2.Peer.ipv4('0.0.0.0/0'),
-            ec2.Port.tcp(22),
-        )
+        # No inbound rule is needed: connect with Session Manager (the role has AmazonSSMManagedInstanceCore)
         instance.add_security_group(client_security_group)
 
         # Commands to install dependencies and create the kafka topic

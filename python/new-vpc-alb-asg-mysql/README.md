@@ -22,3 +22,15 @@ This project creates the new VPC part of the architecture. For the existing VPC 
  * `cdk deploy`      deploy this stack to your default AWS account/region
  * `cdk diff`        compare deployed stack with current state
  * `cdk docs`        open CDK documentation
+
+## Connecting to the instance
+
+The instance has no inbound ports open. Connect with AWS Systems Manager Session Manager. The instance role has the `AmazonSSMManagedInstanceCore` managed policy.
+
+```bash
+aws ssm start-session --target <instance-id>
+```
+
+The bastion is in a public subnet, so it reaches Systems Manager over the internet gateway. `BastionHostLinux` adds the SSM permissions and uses Amazon Linux 2023, which includes the SSM agent. The ASG instances sit in private subnets with a NAT gateway.
+
+This needs the [Session Manager plugin](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-install-plugin.html) for the AWS CLI.

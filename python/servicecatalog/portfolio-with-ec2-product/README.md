@@ -101,3 +101,15 @@ $ cdk deploy
  * `cdk docs`        open CDK documentation
  * `cdk ls`          list all stacks in the app
  * `cdk synth`       emits the synthesized CloudFormation template
+
+## Connecting to the instance
+
+The instance has no inbound ports open. Connect with AWS Systems Manager Session Manager. The instance role has the `AmazonSSMManagedInstanceCore` managed policy.
+
+```bash
+aws ssm start-session --target <instance-id>
+```
+
+The instance is in a public subnet with a public IP, so it reaches Systems Manager over the internet gateway. Amazon Linux 2023 includes the SSM agent.
+
+This needs the [Session Manager plugin](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-install-plugin.html) for the AWS CLI.

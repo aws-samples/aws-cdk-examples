@@ -49,12 +49,10 @@ class Ec2Product(sc.ProductStack):
             vpc=vpc,
             role=role,
         )
-        instance.connections.allow_from_any_ipv4(ec2.Port.tcp(22), "Allow SSH Access")
 
         # Create outputs for connecting
         CfnOutput(self, "IP Address", value=instance.instance_public_ip)
-        CfnOutput(self, "Download Key Command", value="aws secretsmanager get-secret-value --secret-id ec2-ssh-key/cdk-keypair/private --query SecretString --output text > cdk-key.pem && chmod 400 cdk-key.pem")
-        CfnOutput(self, "ssh command", value="ssh -i cdk-key.pem -o IdentitiesOnly=yes ec2-user@" + instance.instance_public_ip)
+        CfnOutput(self, "ssm command", value="aws ssm start-session --target " + instance.instance_id)
 
 class Ec2CdkStack(Stack):
     def __init__(self, scope: Construct, construct_id: str, **kwargs) -> None:

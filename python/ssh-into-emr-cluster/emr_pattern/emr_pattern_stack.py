@@ -12,7 +12,7 @@ from uuid import uuid4
 from constructs import Construct
 class EmrPatternStack(Stack):
 
-    def __init__(self, scope: Construct, construct_id: str, ssh_origin_ip: str, **kwargs) -> None:
+    def __init__(self, scope: Construct, construct_id: str, **kwargs) -> None:
         super().__init__(scope, construct_id, **kwargs)
 
         public_subnet_config = ec2.SubnetConfiguration(
@@ -52,14 +52,7 @@ class EmrPatternStack(Stack):
             allow_all_outbound=True
         )
 
-        # Scope down EC2 SG to allow SSH only from your IP if provided in app.py
-        if ssh_origin_ip:
-            ec2_security_group.add_ingress_rule(ec2.Peer.ipv4(f"{ssh_origin_ip}/32"), ec2.Port.tcp(22), 'allow SSH from only one IP')
-
-        # If IP not specified in app.py variables,  allow SSH from any IP (still relatively secure)
-        else:
-            ec2_security_group.add_ingress_rule(ec2.Peer.any_ipv4(), ec2.Port.tcp(22), 'allow SSH from anywhere')
-
+        # No inbound rule from the internet. Connect to this instance with SSM Session Manager.
 
         emr_main_node_security_group = ec2.SecurityGroup(self, "emr_main_node_sg",
             vpc=vpc,
@@ -80,7 +73,12 @@ class EmrPatternStack(Stack):
             security_group_name="emr_core_node_sg"
         )
 
-        # EC2 Instance used to SSH into EMR 
+        # Role for Session Manager: lets you reach the EC2 instance without opening port 22
+        ec2_role = iam.Role(self, "ec2_ssm_role", assumed_by=iam.ServicePrincipal("ec2.amazonaws.com"))
+        ec2_role.add_managed_policy(iam.ManagedPolicy.from_aws_managed_policy_name("AmazonSSMManagedInstanceCore"))
+
+        # EC2 Instance used to SSH into EMR. It sits in a public subnet with a public IP,
+        # so it reaches Systems Manager through the internet gateway. Amazon Linux 2023 has the SSM agent.
         ec2_instance = ec2.Instance(self, "ec2_instance",
             vpc=vpc,
             instance_type=ec2.InstanceType.of(ec2.InstanceClass.T3, ec2.InstanceSize.NANO),
@@ -89,6 +87,7 @@ class EmrPatternStack(Stack):
                 subnet_type=ec2.SubnetType.PUBLIC
             ),
             security_group=ec2_security_group,
+            role=ec2_role,
             key_name="emr_test"
         )
 
