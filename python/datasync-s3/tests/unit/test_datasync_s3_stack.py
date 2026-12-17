@@ -1,15 +1,17 @@
 import aws_cdk as core
 import aws_cdk.assertions as assertions
 
-from datasync_s3.datasync_s3_stack import DatasyncS3Stack
+from datasync_s3_to_s3.datasync_s3_to_s3_IAM_stack import DataSyncS3toS3StackIAM
 
-# example tests. To run these tests, uncomment this file along with the example
-# resource in datasync_s3/datasync_s3_stack.py
-# def test_sqs_queue_created():
-#    app = core.App()
-#    stack = DatasyncS3Stack(app, "datasync-s3")
-#    template = assertions.Template.from_stack(stack)
 
-#     template.has_resource_properties("AWS::SQS::Queue", {
-#         "VisibilityTimeout": 300
-#     })
+def test_datasync_role_created():
+    app = core.App(context={
+        "S3_datasync_locations": [{"bucketName": "example-bucket", "create": False}]
+    })
+    stack = DataSyncS3toS3StackIAM(app, "datasync-s3-iam")
+    template = assertions.Template.from_stack(stack)
+
+    template.resource_count_is("AWS::IAM::Role", 1)
+    template.has_resource_properties("AWS::IAM::Role", {
+        "RoleName": "CDKDataSyncS3Access-example-bucket"
+    })
