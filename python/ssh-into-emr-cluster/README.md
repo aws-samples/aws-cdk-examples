@@ -68,33 +68,21 @@ EmrPatternStack(
         account="<YOUR-AWS-ACCOUNT-ID>", 
         region="<DESIRED-AWS-REGION-FOR-DEPLOYMENT>"
     ),
-    ssh_origin_ip= "203.0.113.10" # Required: replace with your IP as a string: "12.34.56.78"
+    ssh_origin_ip=app.node.try_get_context("ssh_cidr")  # passed on the command line, see below
 )
 ```
 
-## Add your IP address as "ssh_origin_ip" to app.py (Required)
+## Pass your IP address as the "ssh_cidr" context value (Required)
 
-In "app.py" there is a required parameter "ssh_origin_ip". Replace the placeholder with your IP address. Synth fails if it is empty.
+This example needs SSH: you copy a key pair to the EC2 instance, then SSH from it into the EMR main node. So the EC2 security group allows port 22 from one CIDR that you give. There is no default. `cdk synth` and `cdk deploy` fail with a clear error if `ssh_cidr` is missing.
 
-The created EC2 instance will only allow SSH connections from that IP. You can simply google "my ip" and it will return your IP address.
-
-If you are using VPN, either turn it off before passing in your IP address as VPNs can tamper with ability to SSH into instances that only allow one specific IP. 
-
-For example, if your IP address was "12.34.56.78", you'd enter:
+You can search "my ip" to find your IP address. If you use a VPN, use the VPN's IP address.
 
 ```
-EmrPatternStack(
-    app, 
-    "EmrPatternStack",
-    env=cdk.Environment(
-        account='222222222222',  
-        region='us-east-1'
-    ),
-    ssh_origin_ip= "12.34.56.78" 
-)
+cdk deploy -c ssh_cidr=12.34.56.78/32 --profile <AWS_PROFILE_NAME>
 ```
 
-Be sure to save your change! 
+Use the same `-c ssh_cidr=...` with `cdk synth`. Port 22 is never opened to the internet.
 
 ## Bootstrap CDK, If Not Yet Done Previously in Your AWS Account/ Region
 
@@ -111,7 +99,7 @@ This is a one-time bootstrapping, and should take a few minutes. Wait for the Cl
 Run the command below. Be sure to enter your configured AWS CLI profile name.
 
 ```
-cdk deploy --profile <AWS_PROFILE_NAME>
+cdk deploy -c ssh_cidr=<YOUR_IP>/32 --profile <AWS_PROFILE_NAME>
 ```
 
 It takes around 20 minutes to spin up the resources, with the last resource to finish creation being the EMR cluster itself. Feel free to get a coffee when you wait! You can monitor stack status in the CloudFormation console or via the command line.

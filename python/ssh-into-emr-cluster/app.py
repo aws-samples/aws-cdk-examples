@@ -8,7 +8,7 @@ app = cdk.App()
 EmrPatternStack(
     app,
     "EmrPatternStack",
-    ssh_origin_ip="203.0.113.10"  # Required: replace with your IP as a string, for example "12.34.56.78"
+    ssh_origin_ip=app.node.try_get_context("ssh_cidr")  # Required, pass with: cdk deploy -c ssh_cidr=12.34.56.78/32
 )
 
 app.synth()

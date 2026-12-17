@@ -1,5 +1,6 @@
 using Amazon.CDK;
 using Amazon.CDK.AWS.EC2;
+using Amazon.CDK.AWS.IAM;
 using Amazon.CDK.AWS.SSM;
 using Constructs;
 
@@ -28,8 +29,17 @@ internal class Ec2Stack : NestedStack
 
         KeyPairPrivateKey = keypair.PrivateKey;
 
+        // Session Manager access. The instance is in a private subnet with NAT egress,
+        // so it reaches Systems Manager through the NAT gateway.
+        var role = new Role(this, "DevServerRole", new RoleProps
+        {
+            AssumedBy = new ServicePrincipal("ec2.amazonaws.com"),
+            ManagedPolicies = new[] { ManagedPolicy.FromAwsManagedPolicyName("AmazonSSMManagedInstanceCore") }
+        });
+
         var ec2Instance = new Instance_(this, "DevServer", new InstanceProps
         {
+            Role = role,
             InstanceType = InstanceType.Of(InstanceClass.M5, InstanceSize.XLARGE),
             Vpc = vpc,
             MachineImage = instanceAmi,

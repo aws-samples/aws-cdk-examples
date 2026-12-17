@@ -1,5 +1,6 @@
 from aws_cdk import CfnOutput, Stack
 import aws_cdk.aws_ec2 as ec2
+import aws_cdk.aws_iam as iam
 import aws_cdk.aws_elasticloadbalancingv2 as elb
 import aws_cdk.aws_autoscaling as autoscaling
 from constructs import Construct
@@ -28,6 +29,8 @@ class CdkEc2Stack(Stack):
         # bastion.instance.instance.add_property_override("KeyName", key_name)
 
         # No inbound rule is needed: connect to the bastion with Session Manager.
+        bastion.role.add_managed_policy(
+            iam.ManagedPolicy.from_aws_managed_policy_name("AmazonSSMManagedInstanceCore"))
 
         # Create ALB
         alb = elb.ApplicationLoadBalancer(self, "myALB",
