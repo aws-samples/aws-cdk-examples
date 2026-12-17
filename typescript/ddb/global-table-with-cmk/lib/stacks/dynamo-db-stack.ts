@@ -1,5 +1,5 @@
 import { Fn, NestedStack, NestedStackProps } from 'aws-cdk-lib';
-import { Construct } from 'constructs/lib/construct';
+import { Construct } from 'constructs';
 import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
  
 export interface ReplicaConfig {
