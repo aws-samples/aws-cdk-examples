@@ -76,9 +76,9 @@ aws wafv2 list-available-managed-rule-groups --scope REGIONAL
 ### Assign WAF to CloudFront Distribution
 
 ```javascript
-import * as cdk from '@aws-cdk/core';
+import * as cdk from 'aws-cdk-lib';
 
-WafAclCloudFrontArn = cdk.Fn.importValue("WafCloudFrontStack:WafAclCloudFrontArn");
+const wafAclCloudFrontArn = cdk.Fn.importValue("WafCloudFrontStack:WafAclCloudFrontArn");
 
 new cloudfront.CloudFrontWebDistribution(this, 'frontendDistribution', {
   ..
@@ -91,10 +91,10 @@ new cloudfront.CloudFrontWebDistribution(this, 'frontendDistribution', {
 ### Assign WAF to AppSync GraphQL API
 
 ```javascript
-import * as cdk     from '@aws-cdk/core';
-import * as appsync from '@aws-cdk/aws-appsync'
+import * as cdk     from 'aws-cdk-lib';
+import * as appsync from 'aws-cdk-lib/aws-appsync';
 
-WafAclAppSyncArn    = cdk.Fn.importValue("WafRegionalStack:WafAclAppSyncArn");
+const wafAclAppSyncArn = cdk.Fn.importValue("WafRegionalStack:WafAclAppSyncArn");
 
 const gql = new appsync.GraphqlApi(this, 'NeptuneGraphQLApi', {
   ...
